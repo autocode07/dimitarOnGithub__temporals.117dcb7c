@@ -116,28 +116,6 @@ class TimePeriod(Period):
             return self.start <= item <= self.end
         return False
 
-    def is_before(self, other: Union['TimePeriod', time]) -> bool:
-        """ Test if this period ends before the provided `other` value. This check will evaluate as True in the
-        following scenario:
-
-        time object:
-        1000 This period:   1400
-        |====================|
-                                |
-                              1500
-
-        TimePeriod object:
-        1000 This period:   1400
-        |====================|
-                                |====|
-                              1500  1700
-        """
-        if isinstance(other, time):
-            return self.end <= other
-        elif isinstance(other, TimePeriod):
-            return self.end <= other.start
-        return False
-
     def is_after(self, other: Union['TimePeriod', time]) -> bool:
         """ Test if this period starts after the provided `other` value. This check will evaluate as True in the
         following scenario:
