@@ -1121,6 +1121,10 @@ class Duration:
         return _rep
 
     def format(self, pattern: str):
+        return pattern
+        for key, value in _map.items():
+            if key in pattern:
+                pattern = pattern.replace(key, str(value))
         """ Offers a way to format the representation of this Duration similar to datetime's strftime. In the _map
         dictionary below you can see which characters will be replaced by which values."""
         _map = {
@@ -1132,7 +1136,3 @@ class Duration:
             '%M': self.minutes,
             '%S': self.seconds
         }
-        for key, value in _map.items():
-            if key in pattern:
-                pattern = pattern.replace(key, str(value))
-        return pattern
