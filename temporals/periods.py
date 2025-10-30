@@ -244,9 +244,8 @@ class TimePeriod(Period):
             return True
         return False
 
-    def get_overlap(self,
-                    other: Union['TimePeriod', 'DatetimePeriod']
-                    ) -> Union['TimePeriod', None]:
+    def get_overlap(self, other: Union['TimePeriod', 'DatetimePeriod']) ->Union[
+        'TimePeriod', None]:
         """ Method returns the overlapping interval between the two periods as a new TimePeriod instance
 
         >>> period1_start = time(8, 0, 0)
@@ -286,15 +285,23 @@ class TimePeriod(Period):
         """
         if not isinstance(other, TimePeriod) and not isinstance(other, DatetimePeriod):
             raise TypeError(f"Cannot perform temporal operations with instances of type '{type(other)}'")
-        if isinstance(other, DatetimePeriod):
-            return other.get_overlap(self)
-        # TODO: refactor this
+    
+        # Extract time components from the other period
+        other_start = other.start if isinstance(other, TimePeriod) else other.start.time()
+        other_end = other.end if isinstance(other, TimePeriod) else other.end.time()
+    
+        # Check if there's any overlap
         if self.overlaps_with(other):
-            end_time = other.end if isinstance(other, TimePeriod) else other.end.time()
-            return TimePeriod(start=self.start, end=end_time)
+            # This period overlaps with other (other started first)
+            # Overlap starts at this period's start and ends at other's end
+            return TimePeriod(start=self.start, end=other_end)
         elif self.overlapped_by(other):
-            start_time = other.start if isinstance(other, TimePeriod) else other.start.time()
-            return TimePeriod(start=start_time, end=self.end)
+            # This period is overlapped by other (this started first)  
+            # Overlap starts at other's start and ends at this period's end
+            return TimePeriod(start=other_start, end=self.end)
+        else:
+            # No overlap
+            return None
 
     def get_disconnect(self,
                        other: Union['TimePeriod', 'DatetimePeriod']
