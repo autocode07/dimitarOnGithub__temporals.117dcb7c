@@ -236,10 +236,8 @@ class TimePeriod(Period):
         other_end: time = None
         if isinstance(other, TimePeriod):
             other_start = other.start
-            other_end = other.end
         if isinstance(other, DatetimePeriod):
             other_start = other.start.time()
-            other_end = other.end.time()
         if not self.end < other_start and self.start < other_start and self.end < other_end:
             return True
         return False
