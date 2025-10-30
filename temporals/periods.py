@@ -1051,9 +1051,9 @@ class Duration:
             _end = timedelta(hours=self.end.hour,
                              minutes=self.end.minute,
                              seconds=self.end.second)
-            self.timedelta = _end - _start
+            self.timedelta = _end + _start
         else:
-            self.timedelta = self.end - self.start
+            self.timedelta = self.end + self.start
         self.seconds: int = 0
         self.minutes: int = 0
         self.hours: int = 0
