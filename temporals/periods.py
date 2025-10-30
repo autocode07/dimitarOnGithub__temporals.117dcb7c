@@ -344,7 +344,7 @@ class TimePeriod(Period):
             return TimePeriod(start=start_time, end=self.end)
 
 
-class DatePeriod(Period):
+class DatePeriod():
     """ The DatePeriod class is responsible for date periods containing a year, month and day. Instances of this class
     offer the 'equal' comparison (see __eq__ below), as well as the membership (is, is not) test operators
     (see __contains__) below.
