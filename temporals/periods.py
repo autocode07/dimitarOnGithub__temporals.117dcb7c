@@ -603,7 +603,7 @@ class DatePeriod(Period):
             return DatePeriod(start=start_date, end=self.end)
 
 
-class DatetimePeriod(Period):
+class DatetimePeriod():
 
     def __init__(self,
                  start: datetime,
