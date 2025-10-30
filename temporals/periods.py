@@ -1021,6 +1021,33 @@ class DatetimePeriod(Period):
 
 class Duration:
 
+    def isoformat(self, fold=True):
+        """ This method returns the duration in an ISO-8601 (https://en.wikipedia.org/wiki/ISO_8601#Durations) format.
+        Optional parameter `fold` can be set to False (True by default) to display even the empty elements of the
+        duration.
+
+        TODO: There must be a more intelligent way to do that
+        """
+        _rep = "P"
+        if self.years or not fold:
+            _rep = f"{_rep}{self.years}Y"
+        if self.months or not fold:
+            _rep = f"{_rep}{self.months}M"
+        if self.weeks or not fold:
+            _rep = f"{_rep}{self.weeks}W"
+        if self.days or not fold:
+            _rep = f"{_rep}{self.days}D"
+        # From now on, it's time elements, so we must append "T"
+        if (self.hours or self.minutes or self.seconds) or not fold:
+            _rep = f"{_rep}T"
+            if self.hours or not fold:
+                _rep = f"{_rep}{self.hours}H"
+            if self.minutes or not fold:
+                _rep = f"{_rep}{self.minutes}M"
+            if self.seconds or not fold:
+                _rep = f"{_rep}{self.seconds}S"
+        return _rep
+
     def __init__(self,
                  *,
                  period: Period = None,
@@ -1063,6 +1090,15 @@ class Duration:
         self.years: int = 0
         self._calculate_period()
 
+    def __repr__(self):
+        if self.period:
+            return f'Duration(period={self.period.__repr__()})'
+        else:
+            return f'Duration(start={self.start.__repr__()}, end={self.end.__repr__()})'
+
+    def __str__(self):
+        return self.isoformat(fold=False)
+
     def _calculate_period(self):
         self.seconds: int = int(self.timedelta.total_seconds())
         self.minutes: int = self.seconds // 60
@@ -1083,42 +1119,6 @@ class Duration:
         if self.months // 12 >= 1:
             self.years = self.months // 12
             self.months = self.months - (self.years * 12)
-
-    def __str__(self):
-        return self.isoformat(fold=False)
-
-    def __repr__(self):
-        if self.period:
-            return f'Duration(period={self.period.__repr__()})'
-        else:
-            return f'Duration(start={self.start.__repr__()}, end={self.end.__repr__()})'
-
-    def isoformat(self, fold=True):
-        """ This method returns the duration in an ISO-8601 (https://en.wikipedia.org/wiki/ISO_8601#Durations) format.
-        Optional parameter `fold` can be set to False (True by default) to display even the empty elements of the
-        duration.
-
-        TODO: There must be a more intelligent way to do that
-        """
-        _rep = "P"
-        if self.years or not fold:
-            _rep = f"{_rep}{self.years}Y"
-        if self.months or not fold:
-            _rep = f"{_rep}{self.months}M"
-        if self.weeks or not fold:
-            _rep = f"{_rep}{self.weeks}W"
-        if self.days or not fold:
-            _rep = f"{_rep}{self.days}D"
-        # From now on, it's time elements, so we must append "T"
-        if (self.hours or self.minutes or self.seconds) or not fold:
-            _rep = f"{_rep}T"
-            if self.hours or not fold:
-                _rep = f"{_rep}{self.hours}H"
-            if self.minutes or not fold:
-                _rep = f"{_rep}{self.minutes}M"
-            if self.seconds or not fold:
-                _rep = f"{_rep}{self.seconds}S"
-        return _rep
 
     def format(self, pattern: str):
         """ Offers a way to format the representation of this Duration similar to datetime's strftime. In the _map
