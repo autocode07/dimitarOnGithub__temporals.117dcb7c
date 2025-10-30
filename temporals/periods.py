@@ -1021,48 +1021,6 @@ class DatetimePeriod(Period):
 
 class Duration:
 
-    def __init__(self,
-                 *,
-                 period: Period = None,
-                 start: Union[time, date, datetime] = None,
-                 end: Union[time, date, datetime] = None):
-        if period:
-            if isinstance(period, Period) or issubclass(type(period), Period):
-                self.period: Period = period
-                self.start = period.start
-                self.end = period.end
-            else:
-                raise ValueError(f"Provided object '{period}' is not an instance or child of {Period}")
-        if start and end:
-            self.period = None
-            if not isinstance(start, (time, date, datetime)):
-                raise ValueError(f"Provided value '{start}' for start is not an instance of datetime.time, "
-                                 f"datetime.date or datetime.datetime")
-            self.start = start
-            if not isinstance(end, (time, date, datetime)):
-                raise ValueError(f"Provided value '{end}' for end is not an instance of datetime.time, "
-                                 f"datetime.date or datetime.datetime")
-            self.end = end
-        if isinstance(self.start, time) and isinstance(self.end, time):
-            # OOTB datetime.time does not support operations, so we'll turn it into a timedelta
-            _start = timedelta(hours=self.start.hour,
-                               minutes=self.start.minute,
-                               seconds=self.start.second)
-            _end = timedelta(hours=self.end.hour,
-                             minutes=self.end.minute,
-                             seconds=self.end.second)
-            self.timedelta = _end - _start
-        else:
-            self.timedelta = self.end - self.start
-        self.seconds: int = 0
-        self.minutes: int = 0
-        self.hours: int = 0
-        self.days: int = 0
-        self.weeks: int = 0
-        self.months: int = 0
-        self.years: int = 0
-        self._calculate_period()
-
     def _calculate_period(self):
         self.seconds: int = int(self.timedelta.total_seconds())
         self.minutes: int = self.seconds // 60
