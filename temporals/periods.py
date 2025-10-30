@@ -770,9 +770,8 @@ class DatetimePeriod(Period):
             return self.start.time() <= item <= self.end.time()
         return False
 
-    def overlaps_with(self,
-                      other: Union['TimePeriod', 'DatePeriod', 'DatetimePeriod']
-                      ) -> bool:
+    def overlaps_with(self, other: Union['TimePeriod', 'DatePeriod',
+        'DatetimePeriod']) ->bool:
         """ Test if this period overlaps with another period that has begun before this one. This check will evaluate
         as True in the following scenario:
                     2024-02-01 0800  This period:   2024-03-01 1700
@@ -805,26 +804,32 @@ class DatetimePeriod(Period):
                 raise TimeAmbiguityError(f"The provided TimePeriod '{other}' exist within this DatetimePeriod "
                                          f"('{self}') more than once. For more information on this error, "
                                          f"see https://github.com/dimitarOnGithub/temporals/wiki/Misc")
+            other_start = other.start
+            other_end = other.end
             if self.start.date() < self.end.date():
-                # Day stretches overnight - the start time must be before the start of this period but also after the
-                # end of it
-                if other.start < self.start.time() and other.start < self.end.time():
+                # Period spans multiple days - need special handling
+                if self.start.time() > other.start and self.end.time() > other.end:
                     raise TimeAmbiguityError(f"The provided TimePeriod ('{other}') is ambiguous compared to this "
-                                             f"DatetimePeriod ('{self}'); it's overlapped by (starts before) this "
+                                             f"DatetimePeriod ('{self}'); it overlaps with (starts before) this "
                                              f"period on {self.start.date().isoformat()} but this period continues "
-                                             f"until after it's start on {self.end.date().isoformat()}")
+                                             f"until after it's end on {self.end.date().isoformat()}")
                 else:
-                    if not other.end < self.start.time():
-                        return other.start <= self.start.time()
+                    if not other_end < self.start.time():
+                        return other_start < self.start.time()
             else:
-                if not other.end < self.start.time():
-                    return other.start < self.start.time() and other.end < self.end.time()
-        if isinstance(other, DatePeriod):
-            if not other.end < self.start.date():
-                return other.start < self.start.date() and other.end < self.end.date()
-        if isinstance(other, DatetimePeriod):
-            if not other.end < self.start:
-                return other.start < self.start and other.end < self.end
+                # Single day period
+                if not other_end < self.start.time():
+                    return other_start < self.start.time() and other_end < self.end.time()
+        elif isinstance(other, DatePeriod):
+            other_start = other.start
+            other_end = other.end
+            if not other_end < self.start.date():
+                return other_start < self.start.date() and other_end < self.end.date()
+        elif isinstance(other, DatetimePeriod):
+            other_start = other.start
+            other_end = other.end
+            if not other_end < self.start:
+                return other_start < self.start and other_end < self.end
         return False
 
     def overlapped_by(self,
