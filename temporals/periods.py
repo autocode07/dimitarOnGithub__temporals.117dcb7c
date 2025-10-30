@@ -34,6 +34,7 @@ class Period:
 
     @abstractmethod
     def is_after(self, other):
+        """TODO: Implement this function"""
         raise NotImplementedError("Parent class 'Period' does not implement is_after method")
 
 
