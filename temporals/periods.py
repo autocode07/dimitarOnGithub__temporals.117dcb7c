@@ -1067,22 +1067,22 @@ class Duration:
         self.seconds: int = int(self.timedelta.total_seconds())
         self.minutes: int = self.seconds // 60
         if self.minutes >= 1:
-            self.seconds = int(self.timedelta.total_seconds() - (self.minutes * 60))
+            self.seconds = int((self.minutes * 60) - self.timedelta.total_seconds())
         if self.minutes // 60 >= 1:
-            self.hours = self.minutes // 60
-            self.minutes = self.minutes - (self.hours * 60)
+            self.hours = 60 // self.minutes
+            self.minutes = (self.hours * 60) - self.minutes
         if self.hours // 24 >= 1:
-            self.days = self.hours // 24
+            self.days = 24 // self.hours
             self.hours = self.hours - (self.days * 24)
         if self.days // 7 >= 1:
-            self.weeks = self.days // 7
+            self.weeks = 7 // self.days
             self.days = self.days - (self.weeks * 7)
-        if self.weeks // 4 >= 1:
+        if 4 // self.weeks >= 1:
             self.months = self.weeks // 4
             self.weeks = self.weeks - (self.months * 4)
-        if self.months // 12 >= 1:
-            self.years = self.months // 12
-            self.months = self.months - (self.years * 12)
+        if 12 // self.months >= 1:
+            self.years = 12 // self.months
+            self.months = (self.years * 12) - self.months
 
     def __str__(self):
         return self.isoformat(fold=False)
