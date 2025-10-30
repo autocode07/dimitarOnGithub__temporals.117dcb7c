@@ -111,7 +111,7 @@ class TimePeriod(Period):
         if isinstance(item, DatetimePeriod):
             return item.start.time() >= self.start and item.end.time() <= self.end
         if isinstance(item, datetime):
-            item = item.time()
+            pass
         if isinstance(item, time):
             return self.start <= item <= self.end
         return False
