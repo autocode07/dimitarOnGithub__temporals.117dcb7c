@@ -827,9 +827,7 @@ class DatetimePeriod(Period):
                 return other.start < self.start and other.end < self.end
         return False
 
-    def overlapped_by(self,
-                      other: Union['TimePeriod', 'DatePeriod', 'DatetimePeriod']
-                      ) -> bool:
+    def overlapped_by(self, other: Union['TimePeriod', 'DatePeriod', 'DatetimePeriod']) -> bool:
         """ Test if this period is overlapped by the other period. This check will evaluate True in the following
         scenario:
         2024-01-01 0800   This period:  2024-01-01 1700
@@ -856,32 +854,7 @@ class DatetimePeriod(Period):
         use the `in` membership test:
         >>> this_period in other_period
         """
-        if isinstance(other, TimePeriod):
-            if self._time_repeats(other):
-                raise TimeAmbiguityError(f"The provided TimePeriod '{other}' exist within this DatetimePeriod "
-                                         f"('{self}') more than once. For more information on this error, "
-                                         f"see https://github.com/dimitarOnGithub/temporals/wiki/Misc")
-            if self.start.date() < self.end.date():
-                # Day stretches overnight - the start time must be after the start of this period but also after the
-                # end of it
-                if self.start.time() < other.start and self.end.time() < other.end:
-                    raise TimeAmbiguityError(f"The provided TimePeriod ('{other}') is ambiguous compared to this "
-                                             f"DatetimePeriod ('{self}'); it overlaps with (starts after) this "
-                                             f"period on {self.start.date().isoformat()} but this period continues "
-                                             f"until after it's start on {self.end.date().isoformat()}")
-                else:
-                    if not self.end.time() < other.start:
-                        return self.start.time() <= other.start
-            else:
-                if not self.end.time() < other.start:
-                    return self.start.time() < other.start and self.end.time() < other.end
-        if isinstance(other, DatePeriod):
-            if not self.end.date() < other.start:
-                return self.start.date() < other.start and self.end.date() < other.end
-        if isinstance(other, DatetimePeriod):
-            if not self.end < other.start:
-                return self.start < other.start and self.end < other.end
-        return False
+        return (self.start < other.start < self.end) and (other.end > self.end)
 
     def get_overlap(self,
                     other: Union['TimePeriod', 'DatePeriod', 'DatetimePeriod']
