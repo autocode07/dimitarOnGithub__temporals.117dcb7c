@@ -609,9 +609,6 @@ class DatetimePeriod(Period):
                  start: datetime,
                  end: datetime,
                  ):
-        if not isinstance(start, datetime):
-            raise ValueError(f"Provided value '{start}' for parameter 'start' is not an instance of "
-                             f"datetime.datetime")
         if not isinstance(end, datetime):
             raise ValueError(f"Provided value '{end}' for parameter 'end' is not an instance of "
                              f"datetime.datetime")
